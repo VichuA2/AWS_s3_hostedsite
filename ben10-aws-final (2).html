@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Static Website Hosting | Ben 10</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a7a2e;
+    --bright-green: #22a63a;
+    --omnitrix-light: #e8fced;
+    --bg: #f4faf5;
+    --card-bg: #ffffff;
+    --card-border: #d0ead4;
+    --text: #1a2e1e;
+    --muted: #4a7055;
+    --orange: #e65c00;
+    --navy: #0d2b1a;
+    --shadow: rgba(34,166,58,0.13);
+    --shadow-lg: rgba(34,166,58,0.22);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(34,166,58,0.18) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 200;
+    background: rgba(255,255,255,0.93);
+    backdrop-filter: blur(14px);
+    border-bottom: 2px solid var(--card-border);
+    padding: 0 2.5rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav-logo {
+    display: flex; align-items: center; gap: 0.7rem;
+    font-family: 'Orbitron', monospace;
+    font-weight: 900; font-size: 1.05rem;
+    color: var(--green);
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.68rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted);
+    text-decoration: none; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--green); }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    padding: 7rem 2rem 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  /* Ben 10 background image */
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .hero-bg img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    opacity: 0.18;
+  }
+  .hero-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(244,250,245,0.3) 0%, rgba(244,250,245,0.7) 60%, var(--bg) 100%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 3rem;
+  }
+
+  /* "IT'S HERO TIME" tag */
+  .hero-time-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: linear-gradient(135deg, #0d2b1a 0%, #1a7a2e 100%);
+    color: #39ff14;
+    border-radius: 999px;
+    padding: 0.45rem 1.4rem;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 1.4rem;
+    animation: pop 0.6s ease both;
+    box-shadow: 0 0 20px rgba(57,255,20,0.35), 0 4px 16px rgba(0,0,0,0.2);
+    border: 1.5px solid rgba(57,255,20,0.4);
+  }
+  .hero-time-tag .omni-dot {
+    width: 10px; height: 10px;
+    background: #39ff14;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #39ff14;
+    animation: blink 1.2s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%,100% { opacity:1; box-shadow: 0 0 8px #39ff14; }
+    50%      { opacity:0.4; box-shadow: 0 0 3px #39ff14; }
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--omnitrix-light);
+    border: 1.5px solid #22a63a;
+    border-radius: 999px;
+    padding: 0.35rem 1.1rem;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem; font-weight: 700;
+    color: var(--green); letter-spacing: 0.2em;
+    text-transform: uppercase; margin-bottom: 1.4rem;
+    animation: pop 0.6s 0.1s ease both;
+  }
+
+  .big-omnitrix {
+    width: 130px; height: 130px;
+    object-fit: contain; display: block;
+    margin: 0 auto 1.8rem;
+    animation: spinIn 1s cubic-bezier(.22,1,.36,1) both, glowPulse 3s ease-in-out infinite 1.2s;
+    filter: drop-shadow(0 4px 28px rgba(57,255,20,0.55)) drop-shadow(0 0 60px rgba(57,255,20,0.2));
+  }
+
+  @keyframes spinIn {
+    from { opacity:0; transform: rotate(-180deg) scale(0.3); }
+    to   { opacity:1; transform: rotate(0deg) scale(1); }
+  }
+  @keyframes glowPulse {
+    0%,100% { filter: drop-shadow(0 4px 28px rgba(57,255,20,0.45)) drop-shadow(0 0 40px rgba(57,255,20,0.15)); }
+    50%      { filter: drop-shadow(0 4px 50px rgba(57,255,20,0.8)) drop-shadow(0 0 80px rgba(57,255,20,0.35)); }
+  }
+
+  .hero-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2.2rem, 6vw, 5rem);
+    font-weight: 900; line-height: 1.05;
+    color: var(--navy); margin-bottom: 0.5rem;
+    animation: slideUp 0.7s 0.3s ease both;
+  }
+  .hero-title span { color: var(--bright-green); }
+
+  .hero-sub {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+    font-weight: 700; color: var(--orange);
+    margin-bottom: 1.4rem; letter-spacing: 0.08em;
+    animation: slideUp 0.7s 0.45s ease both;
+  }
+
+  .hero-desc {
+    max-width: 580px; font-size: 1.05rem;
+    color: var(--muted); line-height: 1.75;
+    margin-bottom: 2.5rem;
+    animation: slideUp 0.7s 0.6s ease both;
+  }
+  .hero-desc strong { color: var(--green); font-weight: 700; }
+
+  .hero-cta {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    animation: slideUp 0.7s 0.75s ease both;
+    margin-bottom: 3rem;
+  }
+
+  /* Ben 10 art showcase banner below hero content */
+  .ben10-banner {
+    position: relative; z-index: 2;
+    width: 100%; max-width: 900px;
+    margin: 0 auto;
+    border-radius: 20px 20px 0 0;
+    overflow: hidden;
+    box-shadow: 0 -8px 40px rgba(34,166,58,0.2);
+    border: 2px solid var(--card-border);
+    border-bottom: none;
+  }
+  .ben10-banner img {
+    width: 100%; height: 340px;
+    object-fit: cover;
+    object-position: center 20%;
+    display: block;
+  }
+  .ben10-banner-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(244,250,245,0.95) 100%);
+  }
+
+  .btn {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.78rem; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.85rem 2rem; border: none;
+    cursor: pointer; text-decoration: none;
+    transition: all 0.22s; border-radius: 3px;
+  }
+  .btn-primary {
+    background: var(--green); color: #fff;
+    box-shadow: 0 4px 20px var(--shadow-lg);
+  }
+  .btn-primary:hover {
+    background: var(--bright-green);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px var(--shadow-lg);
+  }
+  .btn-secondary {
+    background: #fff; color: var(--green);
+    border: 2px solid var(--green);
+  }
+  .btn-secondary:hover {
+    background: var(--omnitrix-light);
+    transform: translateY(-3px);
+  }
+
+  @keyframes slideUp {
+    from { opacity:0; transform: translateY(24px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  @keyframes pop {
+    from { opacity:0; transform: scale(0.8); }
+    to   { opacity:1; transform: scale(1); }
+  }
+
+  section { position: relative; z-index: 1; }
+
+  .section-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem; letter-spacing: 0.4em;
+    color: var(--bright-green); text-align: center;
+    text-transform: uppercase; margin-bottom: 0.4rem;
+  }
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.4rem, 3.5vw, 2.4rem);
+    font-weight: 900; text-align: center;
+    color: var(--navy); margin-bottom: 0.7rem;
+  }
+  .section-desc {
+    text-align: center; color: var(--muted);
+    max-width: 520px; margin: 0 auto 3rem;
+    line-height: 1.65; font-size: 0.97rem;
+  }
+
+  /* ALIENS */
+  .aliens-section { padding: 5rem 2rem; }
+  .aliens-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 2rem; max-width: 980px; margin: 0 auto;
+  }
+  .alien-card {
+    background: var(--card-bg);
+    border: 2px solid var(--card-border);
+    border-radius: 16px;
+    padding: 2.2rem 1.8rem 1.8rem;
+    position: relative; overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+  }
+  .alien-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--accent, var(--bright-green));
+    border-radius: 16px 16px 0 0;
+  }
+  .alien-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--accent, var(--bright-green));
+    box-shadow: 0 16px 48px var(--shadow-lg);
+  }
+  .alien-card.nrg      { --accent: #6c63ff; }
+  .alien-card.feedback { --accent: #22a63a; }
+  .alien-card.rath     { --accent: #e65c00; }
+
+  .alien-img-wrap {
+    border-radius: 12px; padding: 1rem;
+    margin-bottom: 1.4rem;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 190px;
+  }
+  .alien-card.nrg .alien-img-wrap      { background: linear-gradient(135deg,#ede9ff,#fff); }
+  .alien-card.feedback .alien-img-wrap { background: linear-gradient(135deg,#e8fced,#fff); }
+  .alien-card.rath .alien-img-wrap     { background: linear-gradient(135deg,#fff3eb,#fff); }
+
+  .alien-img {
+    width: 130px; height: 170px; object-fit: contain; display: block;
+    transition: transform 0.3s;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.12));
+  }
+  .alien-card:hover .alien-img { transform: scale(1.07) translateY(-4px); }
+
+  .alien-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.05rem; font-weight: 900;
+    color: var(--accent, var(--green)); margin-bottom: 0.2rem;
+  }
+  .alien-role {
+    font-size: 0.72rem; font-family: 'Orbitron', monospace;
+    letter-spacing: 0.18em; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 1rem;
+  }
+  .alien-desc {
+    font-size: 0.92rem; color: #3a5a42; line-height: 1.65;
+    border-top: 1.5px solid var(--card-border); padding-top: 1rem;
+  }
+
+  /* STEPS */
+  .steps-section {
+    padding: 5rem 2rem;
+    background: linear-gradient(180deg, transparent, rgba(34,166,58,0.04), transparent);
+  }
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1.5rem; max-width: 1000px; margin: 0 auto;
+  }
+  .step-card {
+    background: #fff; border: 1.5px solid var(--card-border);
+    border-radius: 14px; padding: 1.8rem 1.5rem;
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .step-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 32px var(--shadow);
+    border-color: var(--bright-green);
+  }
+  .step-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.2rem; font-weight: 900;
+    color: rgba(34,166,58,0.15); line-height: 1; margin-bottom: 0.7rem;
+  }
+  .step-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem; font-weight: 700;
+    color: var(--green); margin-bottom: 0.5rem; letter-spacing: 0.05em;
+  }
+  .step-body { font-size: 0.88rem; color: var(--muted); line-height: 1.65; }
+  .step-body code {
+    font-family: 'Courier New', monospace;
+    background: var(--omnitrix-light); color: var(--green);
+    padding: 0.1em 0.4em; border-radius: 4px;
+    font-size: 0.82rem; font-weight: 700;
+  }
+
+  /* FEATURES */
+  .features-section { padding: 4rem 2rem 5rem; }
+  .features-list {
+    display: flex; flex-wrap: wrap; gap: 0.9rem;
+    max-width: 880px; margin: 0 auto; justify-content: center;
+  }
+  .feature-tag {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.68rem; letter-spacing: 0.12em;
+    padding: 0.6rem 1.3rem;
+    border: 1.5px solid var(--card-border);
+    color: var(--muted); background: #fff;
+    border-radius: 999px; transition: all 0.2s;
+  }
+  .feature-tag:hover {
+    border-color: var(--bright-green); color: var(--green);
+    background: var(--omnitrix-light);
+    transform: translateY(-2px); box-shadow: 0 4px 14px var(--shadow);
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 2px solid var(--card-border);
+    padding: 2.5rem 2rem; text-align: center;
+    background: #fff; position: relative; z-index: 1;
+  }
+  .footer-logo {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0.6rem; font-family: 'Orbitron', monospace;
+    font-size: 1rem; font-weight: 900;
+    color: var(--green); margin-bottom: 0.5rem;
+  }
+  .footer-text { font-size: 0.82rem; color: var(--muted); }
+
+  /* hero time footer tag */
+  .footer-hero-time {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: linear-gradient(135deg, #0d2b1a 0%, #1a7a2e 100%);
+    color: #39ff14; border-radius: 999px;
+    padding: 0.35rem 1.2rem;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.68rem; font-weight: 900;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    margin-top: 0.8rem;
+    border: 1px solid rgba(57,255,20,0.3);
+    box-shadow: 0 0 12px rgba(57,255,20,0.2);
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <img src="images/omnitrix.png" alt="Omnitrix" style="width:32px;height:32px;object-fit:contain;">
+    BEN 10 CLOUD
+  </div>
+  <ul class="nav-links">
+    <li><a href="#aliens">Aliens</a></li>
+    <li><a href="#guide">Guide</a></li>
+    <li><a href="#features">Features</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <!-- Background art -->
+  <div class="hero-bg">
+    <img src="images/ben10-art.png" alt="Ben 10" crossorigin="anonymous" />
+    </div>
+
+  <div class="hero-content">
+    <!-- IT'S HERO TIME tag -->
+    <div class="hero-time-tag">
+      <span class="omni-dot"></span>
+      IT'S HERO TIME
+      <span class="omni-dot"></span>
+    </div>
+
+    <div class="hero-badge">
+      <img src="images/omnitrix.png" alt="Omnitrix" style="width:14px;height:14px;object-fit:contain;">
+      Omnitrix Activated
+    </div>
+
+    
+
+    <h1 class="hero-title">AWS <span>STATIC</span><br>WEBSITE HOSTING</h1>
+    <div class="hero-sub">Deploy. Transform. Conquer.</div>
+    <p class="hero-desc">
+      Host your website on <strong>Amazon Web Services</strong> — blazing fast, globally distributed, and secure.
+      Like the Omnitrix, unlock the right superpower for every challenge.
+    </p>
+    <div class="hero-cta">
+      <a href="#guide" class="btn btn-primary">Start Deploying</a>
+      <a href="#aliens" class="btn btn-secondary">Meet the Squad</a>
+    </div>
+  </div>
+
+  <!-- Ben 10 Art Banner curved into hero bottom -->
+  <div class="ben10-banner">
+    <img src="https://www.hollywoodreporter.com/wp-content/uploads/2015/06/ben_10_art.jpg?w=1440&amp;h=810&amp;crop=1" alt="Ben 10 Art" crossorigin="anonymous" />
+    <div class="ben10-banner-overlay"></div>
+  </div>
+</section>
+
+<!-- ALIENS -->
+<section class="aliens-section" id="aliens">
+  <div class="section-label">✦ Omnitrix Squad ✦</div>
+  <h2 class="section-title">Your Cloud Guardians</h2>
+  <p class="section-desc">Three alien heroes, three AWS superpowers — each bringing unique strength to your static site deployment.</p>
+
+  <div class="aliens-grid">
+    <div class="alien-card nrg">
+      <div class="alien-img-wrap">
+        <img class="alien-img" src="images/nrg.png" alt="NRG">
+      </div>
+      <div class="alien-name">NRG</div>
+      <div class="alien-role">AWS S3 · Storage Power</div>
+      <p class="alien-desc">Unstoppable energy in impenetrable armour — just like Amazon S3's 99.999999999% durability. NRG stores every file with explosive reliability.</p>
+    </div>
+    <div class="alien-card feedback">
+      <div class="alien-img-wrap">
+        <img class="alien-img" src="images/feedback.png" alt="Feedback">
+      </div>
+      <div class="alien-name">FEEDBACK</div>
+      <div class="alien-role">CloudFront CDN · Speed</div>
+      <p class="alien-desc">Feedback absorbs and blasts back instantly — that's CloudFront's 400+ edge locations delivering your content worldwide at lightning speed.</p>
+    </div>
+    <div class="alien-card rath">
+      <div class="alien-img-wrap">
+        <img class="alien-img" src="images/rath.png" alt="Rath">
+      </div>
+      <div class="alien-name">RATH</div>
+      <div class="alien-role">Route 53 + SSL · Protection</div>
+      <p class="alien-desc">Rath never backs down — Route 53 guards your domain with smart DNS routing while ACM's free SSL locks down every connection tight.</p>
+    </div>
+  </div>
+</section>
+
+<!-- STEPS -->
+<section class="steps-section" id="guide">
+  <div class="section-label">✦ Deployment Protocol ✦</div>
+  <h2 class="section-title">5-Step Transformation</h2>
+  <p class="section-desc">Go from zero to globally hosted in minutes — it's hero time!</p>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-title">Create S3 Bucket</div>
+      <p class="step-body">Create an S3 bucket named your domain (e.g. <code>mysite.com</code>). Enable <code>Static Website Hosting</code> under Properties.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-title">Upload Your Files</div>
+      <p class="step-body">Upload <code>index.html</code>, CSS, JS and assets. Set bucket policy allowing <code>s3:GetObject</code> for public read access.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-title">CloudFront CDN</div>
+      <p class="step-body">Create a CloudFront distribution pointing to your S3 endpoint. Set <code>index.html</code> as the default root object.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-title">SSL via ACM</div>
+      <p class="step-body">Request a free cert in <code>AWS Certificate Manager</code> (us-east-1). Attach it to CloudFront for full HTTPS.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">05</div>
+      <div class="step-title">Route 53 DNS</div>
+      <p class="step-body">Create an A-record alias in Route 53 pointing your domain to the CloudFront URL. You're now <code>live worldwide!</code></p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="section-label">✦ AWS Superpowers ✦</div>
+  <h2 class="section-title">Built-in Abilities</h2>
+  <p class="section-desc">Everything you need to run a blazing-fast, secure static website — no servers required.</p>
+  <div class="features-list">
+    <div class="feature-tag">⚡ Global CDN</div>
+    <div class="feature-tag">🔒 Free SSL / HTTPS</div>
+    <div class="feature-tag">📦 S3 Object Storage</div>
+    <div class="feature-tag">🌍 400+ Edge Locations</div>
+    <div class="feature-tag">💸 Pay-as-you-go</div>
+    <div class="feature-tag">🛡 99.999999999% Durability</div>
+    <div class="feature-tag">🔄 CI/CD Ready</div>
+    <div class="feature-tag">📊 CloudWatch Metrics</div>
+    <div class="feature-tag">🌐 Custom Domain</div>
+    <div class="feature-tag">🛡 WAF Protection</div>
+    <div class="feature-tag">♾ Unlimited Bandwidth</div>
+    <div class="feature-tag">⚙ IAM Access Control</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">
+    <img src="images/omnitrix.png" alt="Omnitrix" style="width:24px;height:24px;object-fit:contain;">
+    BEN 10 CLOUD GUIDE
+  </div>
+  <p class="footer-text">AWS Static Website Hosting · Powered by the Omnitrix</p>
+  <div class="footer-hero-time">
+    <span style="width:8px;height:8px;background:#39ff14;border-radius:50%;box-shadow:0 0 6px #39ff14;"></span>
+    IT'S HERO TIME
+    <span style="width:8px;height:8px;background:#39ff14;border-radius:50%;box-shadow:0 0 6px #39ff14;"></span>
+  </div>
+</footer>
+
+</body>
+</html>
